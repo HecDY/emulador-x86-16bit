@@ -8,7 +8,7 @@
 
 Esse projeto **NÃO está completo**. E provavelmente nunca vai estar.
 
-Comecei achando que ia emular um PC inteiro, bootar DOS, rodar Doom. No meio do caminho descobri que o 8086 tem 500 variações de opcode, ModR/M, FLAGS, segmentação maluca e eu só queria ver o `AX` virar `8`.
+Comecei achando que ia emular um PC inteiro, bootar DOS, rodar Doom. Mas no meio descobri que o 8086 tem 500 variações de opcode, ModR/M, FLAGS, segmentação maluca e eu só queria ver o `AX` virar `8`.
 
 Então parei no v0.3 e tá ótimo.
 
