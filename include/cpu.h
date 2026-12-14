@@ -1,4 +1,3 @@
-// include/cpu.h
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
@@ -9,22 +8,25 @@ typedef union {
 } Reg16;
 
 typedef struct {
-    // Gerais
     Reg16 ax, bx, cx, dx;
-    // Índice e Ponteiros
     uint16_t si, di, bp, sp;
-    // Segmento
     uint16_t cs, ds, es, ss;
-    // Controle
     uint16_t ip;
     uint16_t flags;
 } CPU;
 
 typedef struct {
-    uint8_t data[1024 * 1024]; // 1MB do 8086
+    uint8_t data[1024 * 1024];
 } Memory;
 
-// Funções que vamos implementar
 uint32_t phys_addr(uint16_t seg, uint16_t off);
 uint8_t mem_read8(Memory* mem, uint32_t phys);
 void mem_write8(Memory* mem, uint32_t phys, uint8_t val);
+void mem_init(Memory* mem);
+uint16_t mem_read16(Memory* mem, uint32_t phys);
+void mem_write16(Memory* mem, uint32_t phys, uint16_t val);
+void cpu_reset(CPU* cpu);
+uint8_t cpu_fetch(CPU* cpu, Memory* mem);
+uint16_t cpu_fetch16(CPU* cpu, Memory* mem);
+bool cpu_step(CPU* cpu, Memory* mem);
+void cpu_dump(CPU* cpu);

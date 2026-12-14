@@ -14,32 +14,32 @@ int main() {
 
     FILE* f = fopen("examples/boot.bin", "rb");
     if (!f) {
-        printf("Não achei examples/boot.bin - criando teste dummy\n");
-        // MOV AX,5 ; HLT
-        mem.data[0x7C00] = 0xB8;
-        mem.data[0x7C01] = 0x05;
-        mem.data[0x7C02] = 0x00;
-        mem.data[0x7C03] = 0xF4;
+        printf("Sem boot.bin - usando teste: MOV AX,5 + ADD AX,3 + HLT\n");
+        uint8_t prog[] = {0xB8, 0x05, 0x00, 0x05, 0x03, 0x00, 0xF4};
+        for (size_t i = 0; i < sizeof(prog); i++) {
+            mem.data[0x7C00 + i] = prog[i];
+        }
     } else {
         fread(&mem.data[0x7C00], 1, 512, f);
         fclose(f);
-        printf("Carregado boot.bin em 0x7C00\n");
+        printf("Carregado examples/boot.bin\n");
     }
 
-    printf("Iniciando em %04X:%04X\n", cpu.cs, cpu.ip);
+    printf("Iniciando em %04X:%04X\n\n", cpu.cs, cpu.ip);
 
-    while (1) {
-        uint32_t phys = phys_addr(cpu.cs, cpu.ip);
-        uint8_t op = cpu_fetch(&cpu, &mem);
-        printf("CS:IP %04X:%04X (phys %05X) -> OP %02X\n", cpu.cs, cpu.ip-1, phys, op);
-        if (op == 0xF4) {
-            printf("HLT encontrado. Parou.\n");
-            break;
-        }
-        if (cpu.ip > 0x7C00 + 16) {
-            printf("Limite de teste atingido, saindo.\n");
-            break;
-        }
+    int steps = 0;
+    while (steps < 100) {
+        if (!cpu_step(&cpu, &mem)) break;
+        steps++;
     }
+
+    cpu_dump(&cpu);
+
+    if (cpu.ax.ax == 8) {
+        printf("\nSUCESSO! AX=8 (5+3). Emulador executou!\n");
+    } else {
+        printf("\nAX=%d (esperado 8)\n", cpu.ax.ax);
+    }
+
     return 0;
 }
